@@ -54,10 +54,10 @@ end $$;
 
 create or replace function notify_comment() returns trigger
 language plpgsql security definer set search_path = public as $$
-declare thought_author uuid; thought_group_id uuid; thought_body text; commenter text;
+declare thought_author uuid; thought_topic uuid; commenter text;
 begin
-  select author_id, topic_id, left(body, 90)
-    into thought_author, thought_topic, thought_body
+  select author_id, topic_id
+    into thought_author, thought_topic
   from thoughts where id = new.thought_id;
   select name into commenter from profiles where id = new.author_id;
   if thought_author is not null and thought_author <> new.author_id then
