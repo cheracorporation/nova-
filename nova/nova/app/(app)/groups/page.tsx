@@ -12,19 +12,21 @@ export default async function Groups({ searchParams }: { searchParams: Promise<P
   const sort = params.sort === 'popular' ? 'popular' : 'name';
   const { supabase, me } = await session();
 
-  let groupsQuery = supabase.from('groups').select('*, memberships(count), topics(count)');
+  let groupsQuery = supabase.from('groups').select('*');
   if (q) groupsQuery = groupsQuery.or(`name.ilike.%${q}%,category.ilike.%${q}%,description.ilike.%${q}%`);
   if (category) groupsQuery = groupsQuery.eq('category', category);
   if (sort === 'name') groupsQuery = groupsQuery.order('name');
-  const [{ data: groups }, { data: mine }, { data: categoryRows }] = await Promise.all([
+  const [{ data: groups }, { data: mine }, { data: categoryRows }, { data: groupStats }] = await Promise.all([
     groupsQuery,
     supabase.from('memberships').select('group_id, status').eq('user_id', me.id),
     supabase.from('groups').select('category').order('category'),
+    supabase.rpc('group_discovery_stats'),
   ]);
   const status = new Map((mine ?? []).map((m: any) => [m.group_id, m.status]));
   const categories = [...new Set((categoryRows ?? []).map((x: any) => x.category).filter(Boolean))].sort();
+  const memberCounts = new Map((groupStats ?? []).map((x: any) => [x.group_id, x.member_count]));
   const visible = [...(groups ?? [])];
-  if (sort === 'popular') visible.sort((a: any, b: any) => (b.memberships?.[0]?.count ?? 0) - (a.memberships?.[0]?.count ?? 0));
+  if (sort === 'popular') visible.sort((a: any, b: any) => Number(memberCounts.get(b.id) ?? -1) - Number(memberCounts.get(a.id) ?? -1));
 
   return (
     <div className="groups-page">
@@ -58,6 +60,7 @@ export default async function Groups({ searchParams }: { searchParams: Promise<P
               <span className="group-category">{g.category || 'COMMUNITY'}</span>
               <h3><Link href={`/groups/${g.id}`}>{g.name}</Link></h3>
               <p>{g.description || 'A place to exchange ideas and connect with the community.'}</p>
+              {memberCounts.get(g.id) != null && <div className="group-discovery-stats">{memberCounts.get(g.id)} active members</div>}
               <div className="group-card-footer">
                 {status.get(g.id) === 'active' ? <span className="member-state">✓ Member</span>
                   : status.get(g.id) === 'pending' ? <span className="member-state pending-state">◷ Request pending</span>
