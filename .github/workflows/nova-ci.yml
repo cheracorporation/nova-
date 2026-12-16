@@ -1,7 +1,7 @@
 name: NOVA CI
 
 concurrency:
-  group: nova-ci-${{ github.workflow }}-${{ github.head_ref || github.ref_name }}
+  group: nova-ci-${{ github.workflow }}-${{ github.event_name }}-${{ github.head_ref || github.ref_name }}
   cancel-in-progress: true
 
 on:
