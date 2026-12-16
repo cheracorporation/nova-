@@ -58,10 +58,17 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-      - name: Install PostgreSQL client
-        run: sudo apt-get update && sudo apt-get install -y postgresql-client
       - name: Run schema and row-level security tests
-        working-directory: nova/nova
-        env:
-          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/nova_test
-        run: npm run test:db
+        shell: bash
+        run: |
+          PG_CONTAINER="$(docker ps --filter 'ancestor=postgres:16' --format '{{.ID}}' | head -n1)"
+          test -n "$PG_CONTAINER"
+          docker cp nova/nova/supabase "$PG_CONTAINER:/tmp/supabase"
+          docker exec "$PG_CONTAINER" psql -U postgres -d nova_test -v ON_ERROR_STOP=1 -q \
+            -f /tmp/supabase/tests/stubs.sql \
+            -f /tmp/supabase/migrations/0001_schema.sql \
+            -f /tmp/supabase/migrations/0002_storage_realtime.sql \
+            -f /tmp/supabase/migrations/0003_assistant.sql \
+            -f /tmp/supabase/migrations/0004_notifications.sql \
+            -f /tmp/supabase/migrations/0005_discovery_stats.sql \
+            -f /tmp/supabase/tests/permissions.sql
