@@ -1,5 +1,4 @@
 import Link from 'next/link';
-import { Live } from '@/components/client';
 import { Action } from '@/components/ui';
 import { session, when } from '@/lib/supabase';
 
