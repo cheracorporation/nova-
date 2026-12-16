@@ -5,7 +5,7 @@ Next.js (Vercel) + Supabase (Postgres, Google sign-in, Realtime, Storage).
 
 ## Deploy
 
-1. **Supabase**: create a project. In the SQL Editor run `supabase/migrations/0001_schema.sql`, `0002_storage_realtime.sql`, `0003_assistant.sql` (if using the AI assistant), `0004_notifications.sql`, and `0005_discovery_stats.sql`. Run each file once, in that order. The assistant migration is optional if you are not enabling the AI assistant.
+1. **Supabase**: create a project. In the SQL Editor run `supabase/migrations/0001_schema.sql`, `0002_storage_realtime.sql`, `0003_assistant.sql`, `0004_notifications.sql`, and `0005_discovery_stats.sql`. Run all five files once, in that order; the assistant schema is required by the platform controls even if you do not configure a Gemini API key.
 2. **Google sign-in**: in Google Cloud Console create an OAuth client (Web). Set its redirect URI to the callback URL shown in Supabase under Authentication > Providers > Google, and paste the client ID and secret there. Turn **off** every other sign-in provider, including email.
 3. **GitHub**: push this folder to a new repository. `.env` files are ignored; never commit keys.
 4. **Vercel**: import the repository and add the four variables from `.env.example`. `OWNER_EMAIL` is your Gmail address.
