@@ -36,7 +36,7 @@ export default async function Notifications() {
           <article key={n.id} className={n.read_at ? 'notification-row' : 'notification-row unread'}>
             <span className="notification-symbol">{n.kind === 'direct_message' ? '✉' : n.kind === 'comment' ? '↳' : '◎'}</span>
             <div className="notification-copy">
-              <small>{labels[n.kind] ?? 'NOVA'} · {when(n.created_at)}</small>
+              <small>{labels[n.kind] ?? 'NOVA'}{n.actor_id && names.get(n.actor_id) ? ` · ${names.get(n.actor_id)}` : ''} · {when(n.created_at)}</small>
               <strong>{n.title}</strong>
               {n.body && <p>{n.body}</p>}
               <div className="notification-actions">
