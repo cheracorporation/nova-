@@ -3,7 +3,7 @@ import { Action } from '@/components/ui';
 import { session } from '@/lib/supabase';
 
 type Params = { q?: string; category?: string; sort?: string };
-const clean = (value: string) => value.replace(/[,%()]/g, ' ').replace(/\s+/g, ' ').trim();
+const clean = (value: string) => value.replace(/[,%()_*.'\\\\]/g, ' ').replace(/\s+/g, ' ').trim();
 
 export default async function Groups({ searchParams }: { searchParams: Promise<Params> }) {
   const params = await searchParams;
@@ -58,7 +58,6 @@ export default async function Groups({ searchParams }: { searchParams: Promise<P
               <span className="group-category">{g.category || 'COMMUNITY'}</span>
               <h3><Link href={`/groups/${g.id}`}>{g.name}</Link></h3>
               <p>{g.description || 'A place to exchange ideas and connect with the community.'}</p>
-              <div className="group-discovery-stats"><span>{g.memberships?.[0]?.count ?? 0} members</span><span>{g.topics?.[0]?.count ?? 0} topics</span></div>
               <div className="group-card-footer">
                 {status.get(g.id) === 'active' ? <span className="member-state">✓ Member</span>
                   : status.get(g.id) === 'pending' ? <span className="member-state pending-state">◷ Request pending</span>
