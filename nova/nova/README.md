@@ -16,7 +16,7 @@ Local: `npm install`, copy `.env.example` to `.env.local`, `npm run dev`. Commit
 
 ## AI assistant
 
-Run `supabase/migrations/0003_assistant.sql`, create a free API key at aistudio.google.com, and add `GEMINI_API_KEY` in Vercel (redeploy afterwards). Each user gets 30 questions a day; Super Admin can switch it off. Chats are not saved by NOVA, but they are sent to Google, and on the free tier Google may use them to improve its products. The assistant cannot read groups or messages.
+Run `supabase/migrations/0003_assistant.sql`, create a free API key at aistudio.google.com, and add `GEMINI_API_KEY` in Vercel (redeploy afterwards). The default model is `gemini-2.5-flash`; set `GEMINI_MODEL` to another supported Gemini model if needed. Each user gets 30 questions a day; Super Admin can switch it off. Chats are not saved by NOVA, but they are sent to Google, and on the free tier Google may use them to improve its products. The assistant cannot read groups or messages.
 
 ## Permission tests
 
