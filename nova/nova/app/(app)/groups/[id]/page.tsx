@@ -48,7 +48,9 @@ export default async function Group({ params }: { params: Promise<{ id: string }
         {m?.status === 'active'
           ? <Action op="leave" back={here} hidden={hidden}><button className="ghost">Leave group</button></Action>
           : m?.status === 'pending' ? <small>Your request is waiting for approval.</small>
-          : <Action op="join" back={here} hidden={hidden}><button>{g.privacy === 'private' && !m ? 'Request to join' : 'Join'}</button></Action>}
+          : g.privacy === 'invite' && m?.status !== 'invited'
+            ? <small>Invitation required to join this community.</small>
+            : <Action op="join" back={here} hidden={hidden}><button>{g.privacy === 'private' && !m ? 'Request to join' : m?.status === 'invited' ? 'Accept invitation' : 'Join'}</button></Action>}
       </div>
 
       {member && (
