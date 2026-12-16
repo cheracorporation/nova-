@@ -360,3 +360,18 @@ summary{cursor:pointer;color:#c6b2f1}
 .feed-pagination>div{display:flex;gap:14px}
 .feed-pagination a{color:#c8adff}
 @media(max-width:620px){.feed-hero{align-items:flex-start;flex-direction:column;padding:22px}.feed-toolbar{align-items:flex-start}.feed-tabs{max-width:100%;overflow:auto}.feed-pagination{align-items:flex-start;flex-direction:column}}
+
+
+/* AI discussion companion */
+.assistant-page{display:grid;gap:16px}
+.assistant-hero{padding:28px 30px;border:1px solid var(--line);border-radius:22px;background:radial-gradient(ellipse at 82% 20%,rgba(167,139,250,.2),transparent 38%),linear-gradient(115deg,#211632,#151020)}
+.assistant-hero h1{margin:0;font-size:clamp(2rem,4vw,2.7rem)}
+.assistant-hero h1 span{color:#c7a8ff}
+.assistant-hero .muted{max-width:580px;font-size:.8rem}
+.assistant-starters{display:grid;gap:10px}
+.assistant-starters>strong{font-size:.78rem}
+.assistant-starters>div{display:flex;gap:8px;flex-wrap:wrap}
+.assistant-starters button{padding:9px 12px;border:1px solid #a78bfa55;border-radius:10px;background:#a78bfa12;color:#d7c4ff;font:inherit;font-size:.7rem;cursor:pointer}
+.assistant-starters button:hover{background:#a78bfa2a}
+.assistant-page>small{color:#a99db8;font-size:.68rem;line-height:1.55}
+@media(max-width:560px){.assistant-hero{padding:22px}}
