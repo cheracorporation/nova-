@@ -38,7 +38,10 @@ export async function act(f: FormData) {
   const group = s(f, 'group');
   switch (s(f, 'do')) {
     case 'profile':
-      check(f, await db.from('profiles').update({ name: s(f, 'name'), bio: s(f, 'bio') }).eq('id', me.id).select(), true);
+      const name = required(f, 'name', 'Display name', 80);
+      const bio = s(f, 'bio');
+      if (bio.length > 500) back(f, 'Bio must be 500 characters or fewer');
+      check(f, await db.from('profiles').update({ name, bio }).eq('id', me.id).select(), true);
       break;
 
     // Groups
@@ -54,13 +57,21 @@ export async function act(f: FormData) {
       check(f, await db.from('groups').insert({ name, description, category, privacy }));
       break;
     }
-    case 'editGroup':
+    case 'editGroup': {
+      const name = required(f, 'name', 'Group name', 80);
+      const description = s(f, 'description');
+      const rules = s(f, 'rules');
+      const category = required(f, 'category', 'Category', 60);
+      const privacy = s(f, 'privacy');
+      if (description.length > 500 || rules.length > 3000) back(f, 'Description or rules are too long');
+      if (!validPrivacy(privacy)) back(f, 'Choose a valid group privacy setting');
       check(f, await db.from('groups').update({
-        name: s(f, 'name'), description: s(f, 'description'), rules: s(f, 'rules'), category: s(f, 'category'),
-        privacy: s(f, 'privacy'), allow_multiple_thoughts: on(f, 'multiple'), allow_attachments: on(f, 'attach'),
+        name, description, rules, category, privacy,
+        allow_multiple_thoughts: on(f, 'multiple'), allow_attachments: on(f, 'attach'),
         allow_member_polls: on(f, 'polls'),
       }).eq('id', group).select(), true);
       break;
+    }
     case 'logo': {
       const file = f.get('file') as File;
       if (!file?.size) back(f, 'Choose an image');
@@ -110,7 +121,8 @@ export async function act(f: FormData) {
     case 'post': {
       const files = (f.getAll('files') as File[]).filter((x) => x.size > 0);
       if (files.reduce((n, x) => n + x.size, 0) > 4 * 1024 * 1024) back(f, 'Attachments must total 4 MB or less');
-      const res = await db.from('thoughts').insert({ topic_id: id, body: s(f, 'body') }).select('id, group_id').single();
+      const body = required(f, 'body', 'Thought', 10000);
+      const res = await db.from('thoughts').insert({ topic_id: id, body }).select('id, group_id').single();
       check(f, res);
       for (const file of files) {
         const path = `${res.data.group_id}/${me.id}/${crypto.randomUUID()}`;
@@ -119,8 +131,11 @@ export async function act(f: FormData) {
       }
       break;
     }
-    case 'editThought':
-      check(f, await db.from('thoughts').update({ body: s(f, 'body') }).eq('id', id).select(), true);
+    case 'editThought': {
+      const body = required(f, 'body', 'Thought', 10000);
+      check(f, await db.from('thoughts').update({ body }).eq('id', id).select(), true);
+      break;
+    }
       break;
     case 'deleteThought': {
       const { data: files } = await db.from('attachments').select('path').eq('thought_id', id);
@@ -134,12 +149,12 @@ export async function act(f: FormData) {
       check(f, await db.from('comments').insert({ thought_id: id, parent_id: s(f, 'parent') || null, body }));
       break;
     }
-      break;
     case 'deleteComment':
       check(f, await db.from('comments').delete().eq('id', id).select(), true);
       break;
     case 'react': {
       const kind = s(f, 'kind');
+      if (!['like', 'insightful', 'disagree'].includes(kind)) back(f, 'Choose a valid reaction');
       const { data: mine } = await db.from('reactions').select('kind').eq('thought_id', id).eq('user_id', me.id).maybeSingle();
       if (mine) check(f, await db.from('reactions').delete().eq('thought_id', id).eq('user_id', me.id));
       if (mine?.kind !== kind) check(f, await db.from('reactions').insert({ thought_id: id, kind }));
@@ -147,9 +162,13 @@ export async function act(f: FormData) {
     }
 
     // Polls and announcements
-    case 'createPoll':
-      check(f, await db.rpc('create_poll', { g: group, q: s(f, 'question'), opts: s(f, 'options').split('\n') }));
+    case 'createPoll': {
+      const question = required(f, 'question', 'Poll question', 300);
+      const options = s(f, 'options').split('\n').map((x) => x.trim()).filter(Boolean);
+      if (options.length < 2 || options.length > 10 || options.some((x) => x.length > 100)) back(f, 'Add 2 to 10 options, each 100 characters or fewer');
+      check(f, await db.rpc('create_poll', { g: group, q: question, opts: options }));
       break;
+    }
     case 'vote':
       check(f, await db.from('poll_votes').delete().eq('poll_id', id).eq('user_id', me.id));
       check(f, await db.from('poll_votes').insert({ poll_id: id, option_id: s(f, 'option') }));
