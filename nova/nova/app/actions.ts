@@ -40,8 +40,10 @@ export async function act(f: FormData) {
     case 'profile':
       const name = required(f, 'name', 'Display name', 80);
       const bio = s(f, 'bio');
+      const avatar = s(f, 'avatar_url');
       if (bio.length > 500) back(f, 'Bio must be 500 characters or fewer');
-      check(f, await db.from('profiles').update({ name, bio }).eq('id', me.id).select(), true);
+      if (avatar.length > 500 || (avatar && !/^https:\/\//i.test(avatar))) back(f, 'Avatar must be a valid HTTPS image URL');
+      check(f, await db.from('profiles').update({ name, bio, avatar_url: avatar || null }).eq('id', me.id).select(), true);
       break;
 
     // Groups
