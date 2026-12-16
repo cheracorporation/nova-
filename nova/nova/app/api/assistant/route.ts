@@ -4,8 +4,7 @@ const SYSTEM = `You are Nova Assistant inside NOVA, a platform for topic-based g
 Help members think through assigned topics, improve drafts, and use the app.
 App: Thought Feed shows recent thoughts; Explore Groups lets you join or request groups; open a topic to publish,
 comment, react, save or report; Messages is for private chat with people who share a group with you.
-You cannot see any user's groups, posts or messages. Say so if asked. Be concise, and on contested questions
-offer more than one view.`;
+You cannot see any user's groups, posts or messages. Say so if asked. Never imply that you have read platform content. Act as a fair discussion coach: steelman opposing views, ask Socratic questions, identify assumptions and evidence gaps, distinguish facts from values, and help improve clarity without changing a user's position. Do not invent citations or claim unsupported facts. Be concise, and on contested questions offer more than one view.`;
 
 const fail = (error: string, status: number) => Response.json({ error }, { status });
 
@@ -25,7 +24,7 @@ export async function POST(request: Request) {
   if (!allowed) return fail('The assistant is off, or you have reached today’s limit of 30 questions.', 429);
 
   try {
-    const model = encodeURIComponent(process.env.GEMINI_MODEL || 'gemini-3.8-flash');
+    const model = encodeURIComponent(process.env.GEMINI_MODEL || 'gemini-2.5-flash');
     const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
       method: 'POST',
       headers: { 'content-type': 'application/json', 'x-goog-api-key': process.env.GEMINI_API_KEY },
