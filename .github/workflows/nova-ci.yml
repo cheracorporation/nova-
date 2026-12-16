@@ -1,0 +1,74 @@
+name: NOVA CI
+
+concurrency:
+  group: nova-ci-${{ github.workflow }}-${{ github.event_name }}-${{ github.head_ref || github.ref_name }}
+  cancel-in-progress: true
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "nova/nova/**"
+      - ".github/workflows/nova-ci.yml"
+  push:
+    branches: [main, nova-redesign]
+    paths:
+      - "nova/nova/**"
+      - ".github/workflows/nova-ci.yml"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: nova/nova
+    env:
+      NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ci-placeholder-key
+      SUPABASE_SECRET_KEY: ci-placeholder-secret
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Build Next.js app
+        run: npm run build
+
+
+  database-permissions:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: nova_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d nova_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Run schema and row-level security tests
+        shell: bash
+        run: |
+          PG_CONTAINER="$(docker ps --filter 'ancestor=postgres:16' --format '{{.ID}}' | head -n1)"
+          test -n "$PG_CONTAINER"
+          docker cp nova/nova/supabase "$PG_CONTAINER:/tmp/supabase"
+          docker exec "$PG_CONTAINER" psql -U postgres -d nova_test -v ON_ERROR_STOP=1 -q \
+            -f /tmp/supabase/tests/stubs.sql \
+            -f /tmp/supabase/migrations/0001_schema.sql \
+            -f /tmp/supabase/migrations/0002_storage_realtime.sql \
+            -f /tmp/supabase/migrations/0003_assistant.sql \
+            -f /tmp/supabase/migrations/0004_notifications.sql \
+            -f /tmp/supabase/migrations/0005_discovery_stats.sql \
+            -f /tmp/supabase/tests/permissions.sql
