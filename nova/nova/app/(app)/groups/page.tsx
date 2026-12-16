@@ -62,7 +62,7 @@ export default async function Groups({ searchParams }: { searchParams: Promise<P
               <div className="group-card-footer">
                 {status.get(g.id) === 'active' ? <span className="member-state">✓ Member</span>
                   : status.get(g.id) === 'pending' ? <span className="member-state pending-state">◷ Request pending</span>
-                  : <Action op="join" back="/groups" hidden={{ group: g.id }}><button className="button-secondary">{status.get(g.id) === 'invited' ? 'Accept invite' : g.privacy === 'private' ? 'Request to join' : g.privacy === 'invite' ? 'Invite only' : 'Join group'} <span>→</span></button></Action>}
+                  : g.privacy === 'invite' && status.get(g.id) !== 'invited' ? <span className="member-state pending-state">Invitation required</span> : <Action op="join" back="/groups" hidden={{ group: g.id }}><button className="button-secondary">{status.get(g.id) === 'invited' ? 'Accept invite' : g.privacy === 'private' ? 'Request to join' : 'Join group'} <span>→</span></button></Action>}
                 <Link className="text-link" href={`/groups/${g.id}`}>View group ↗</Link>
               </div>
             </div>
