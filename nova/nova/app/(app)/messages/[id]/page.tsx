@@ -21,6 +21,7 @@ export default async function Conversation({ params }: { params: Promise<{ id: s
       <h1>{other.name}</h1>
       <small>Not end-to-end encrypted. Administrators see a message only if it is reported.</small>
       <Live table="direct_messages" filter={`recipient_id=eq.${me.id}`} />
+      <Live table="direct_messages" filter={`sender_id=eq.${me.id}`} />
       {[...(data ?? [])].reverse().map((m: any) => (
         <div key={m.id} className={m.sender_id === me.id ? 'card pinned' : 'card'}>
           <small>{m.sender_id === me.id ? 'You' : other.name} · {when(m.created_at)}{m.sender_id === me.id && m.read_at && ' · read'}</small>
