@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { Suspense } from 'react';
-import { ErrorBanner } from '@/components/client';
+import { ErrorBanner, Live } from '@/components/client';
 import { session } from '@/lib/supabase';
 
 const primary = [
@@ -30,7 +30,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     );
   }
   return (
-    <div className="app-shell">
+    <div className="app-shell">\n      <Live table="notifications" filter={`recipient_id=eq.${me.id}`} />
       <aside className="sidebar">
         <Link href="/" className="brand-lockup">
           <span className="brand-mark">N</span>
