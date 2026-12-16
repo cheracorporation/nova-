@@ -6,6 +6,7 @@ import { session } from '@/lib/supabase';
 const primary = [
   { href: '/', icon: '◫', label: 'Thought feed' },
   { href: '/groups', icon: '◎', label: 'Explore groups' },
+  { href: '/people', icon: '♧', label: 'People' },
   { href: '/messages', icon: '▤', label: 'Messages' },
   { href: '/notifications', icon: '◌', label: 'Notifications' },
 ];
