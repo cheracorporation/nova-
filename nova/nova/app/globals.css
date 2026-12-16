@@ -243,3 +243,13 @@ summary{cursor:pointer;color:#c6b2f1}
 .profile-thought small{font-size:.65rem;color:#b49dd8}
 .profile-thought p{margin:7px 0 0;font-size:.82rem;color:#d4ccdf}
 @media(max-width:720px){.profile-hero{align-items:flex-start;flex-direction:column;padding:22px}.profile-metrics{width:100%}.profile-metrics>div{flex:1}.profile-identity{align-items:flex-start}.profile-avatar{width:65px;height:65px;flex-basis:65px;border-radius:20px}}
+
+
+/* Community discovery controls and metadata */
+.group-discovery-filters{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:18px 0 24px}
+.group-discovery-filters .search-bar{flex:1 1 260px;margin:0}
+.group-discovery-filters select{min-height:46px;padding:0 13px;border:1px solid var(--line);border-radius:12px;background:#151020;color:var(--text);font:inherit;font-size:.78rem}
+.group-discovery-filters>button{min-height:46px}
+.group-discovery-stats{display:flex;gap:14px;margin:12px 0;color:#aa9bbd;font-size:.67rem}
+.group-discovery-stats span+span{padding-left:14px;border-left:1px solid var(--line)}
+@media(max-width:600px){.group-discovery-filters{align-items:stretch}.group-discovery-filters .search-bar{flex-basis:100%}.group-discovery-filters select{flex:1;min-width:0}.group-discovery-filters>button{flex:1}}
