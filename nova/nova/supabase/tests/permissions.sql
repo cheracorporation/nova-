@@ -109,7 +109,7 @@ select t.denied('suspended user cannot post', $$insert into group_messages (grou
 
 -- assistant daily limit and switch
 set test.uid = '00000000-0000-0000-0000-000000000004';
-select t.check_('outsider has no visible discovery groups', (select count(*) = 0 from group_discovery_stats()));
+select t.check_('outsider sees private group metadata but not its member count', (select count(*) = 1 and bool_and(member_count is null) from group_discovery_stats()));
 select t.check_('outsider has no visible notifications', (select count(*) = 0 from notifications));
 select t.check_('assistant allows 30 questions', (select bool_and(use_bot()) from generate_series(1,30)));
 select t.check_('31st question is refused', not use_bot());
