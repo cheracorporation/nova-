@@ -52,7 +52,7 @@ export default async function Messages() {
 
       <div className="messages-section-head">
         <div><h2>Recent conversations</h2><p className="muted">Your latest direct messages</p></div>
-        <span className="messages-count">{unread.size} unread</span>
+        <span className="messages-count">{unread.size} unread chats</span>
       </div>
 
       {conversations.length ? (
