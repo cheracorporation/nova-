@@ -30,7 +30,8 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     );
   }
   return (
-    <div className="app-shell">\n      <Live table="notifications" filter={`recipient_id=eq.${me.id}`} />
+    <div className="app-shell">
+      <Live table="notifications" filter={`recipient_id=eq.${me.id}`} />
       <aside className="sidebar">
         <Link href="/" className="brand-lockup">
           <span className="brand-mark">N</span>
