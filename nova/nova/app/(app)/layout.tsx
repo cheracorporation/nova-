@@ -7,10 +7,13 @@ const primary = [
   { href: '/', icon: '◫', label: 'Thought feed' },
   { href: '/groups', icon: '◎', label: 'Explore groups' },
   { href: '/messages', icon: '▤', label: 'Messages' },
+  { href: '/notifications', icon: '◌', label: 'Notifications' },
 ];
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
-  const { me } = await session();
+  const { me, supabase } = await session();
+  const { count: unreadNotifications } = await supabase.from('notifications')
+    .select('id', { count: 'exact', head: true }).eq('recipient_id', me.id).is('read_at', null);
   const signOut = <form action="/auth/signout" method="post"><button className="signout">↗ <span>Sign out</span></button></form>;
   if (me.status !== 'active') {
     return (
@@ -34,7 +37,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         </Link>
         <div className="sidebar-label">WORKSPACE</div>
         <nav className="side-nav" aria-label="Main navigation">
-          {primary.map((item) => <Link key={item.href} href={item.href}><span className="nav-icon">{item.icon}</span>{item.label}</Link>)}
+          {primary.map((item) => <Link key={item.href} href={item.href}><span className="nav-icon">{item.icon}</span>{item.label}{item.href === '/notifications' && !!unreadNotifications && <span className="nav-count">{unreadNotifications > 99 ? '99+' : unreadNotifications}</span>}</Link>)}
           <Link href="/assistant"><span className="nav-icon">✳</span>AI assistant</Link>
           <Link href="/profile"><span className="nav-icon">◉</span>My profile</Link>
           {me.is_owner && <><div className="sidebar-label admin-label">OWNER TOOLS</div><Link href="/admin" className="owner-link"><span className="nav-icon">♛</span>Super Admin</Link></>}
