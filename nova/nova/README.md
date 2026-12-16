@@ -1,0 +1,46 @@
+# NOVA
+
+Topic-based community discussions with group chat and private messaging.
+Next.js (Vercel) + Supabase (Postgres, Google sign-in, Realtime, Storage).
+
+## Deploy
+
+1. **Supabase**: create a project. In the SQL Editor run `supabase/migrations/0001_schema.sql`, then `0002_storage_realtime.sql`. Do this before anyone signs in.
+2. **Google sign-in**: in Google Cloud Console create an OAuth client (Web). Set its redirect URI to the callback URL shown in Supabase under Authentication > Providers > Google, and paste the client ID and secret there. Turn **off** every other sign-in provider, including email.
+3. **GitHub**: push this folder to a new repository. `.env` files are ignored; never commit keys.
+4. **Vercel**: import the repository and add the four variables from `.env.example`. `OWNER_EMAIL` is your Gmail address.
+5. In Supabase under Authentication > URL Configuration set the Site URL to your Vercel address and add `https://YOUR-APP.vercel.app/auth/callback` to Redirect URLs.
+6. Sign in with your Gmail first. That account becomes the permanent Super Admin.
+
+Local: `npm install`, copy `.env.example` to `.env.local`, `npm run dev`. Commit the generated `package-lock.json`.
+
+## AI assistant
+
+Run `supabase/migrations/0003_assistant.sql`, create a free API key at aistudio.google.com, and add `GEMINI_API_KEY` in Vercel (redeploy afterwards). Each user gets 30 questions a day; Super Admin can switch it off. Chats are not saved by NOVA, but they are sent to Google, and on the free tier Google may use them to improve its products. The assistant cannot read groups or messages.
+
+## Permission tests
+
+`DATABASE_URL=... npm run test:db` against an **empty, throwaway** Postgres 16 database. Never point it at your Supabase project.
+
+## Roles
+
+| | Super Admin | Group Admin | Member |
+|---|---|---|---|
+| Create/delete groups, appoint admins | yes | no | no |
+| Suspend/ban, settings, audit log, export | yes | no | no |
+| Topics, pins, approvals, removals in a group | all | own group | no |
+| Post, comment, react, chat, report | yes | yes | yes |
+
+## Privacy
+
+Private messages are stored readable on the server, not end-to-end encrypted. The app gives no administrator a way to browse them; only a reported message is copied for review. Anyone with access to the Supabase dashboard can read the database.
+
+## Known limits
+
+- Scope is sections 1-3 of the brief (the text stopped mid-way through section 3). The feed's "Most discussed" and "Saved topics" views are assumptions.
+- No push or email notifications. Invites reach only already-registered users and appear on Explore Groups.
+- Group chat and private messages are text only.
+- Lists show the newest 50-100 items; there is no pagination yet.
+- Deleting a group or topic leaves its uploaded files in Storage.
+- The export omits private messages and file contents.
+- Suspended users lose database access at once, but a chat tab already open may need a reload to reflect it.
