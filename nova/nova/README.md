@@ -5,7 +5,7 @@ Next.js (Vercel) + Supabase (Postgres, Google sign-in, Realtime, Storage).
 
 ## Deploy
 
-1. **Supabase**: create a project. In the SQL Editor run `supabase/migrations/0001_schema.sql`, then `0002_storage_realtime.sql`. Do this before anyone signs in.
+1. **Supabase**: create a project. In the SQL Editor run `supabase/migrations/0001_schema.sql`, `0002_storage_realtime.sql`, `0003_assistant.sql` (if using the AI assistant), and `0004_notifications.sql`. Run each file once, in that order, before enabling the new notification inbox.
 2. **Google sign-in**: in Google Cloud Console create an OAuth client (Web). Set its redirect URI to the callback URL shown in Supabase under Authentication > Providers > Google, and paste the client ID and secret there. Turn **off** every other sign-in provider, including email.
 3. **GitHub**: push this folder to a new repository. `.env` files are ignored; never commit keys.
 4. **Vercel**: import the repository and add the four variables from `.env.example`. `OWNER_EMAIL` is your Gmail address.
@@ -38,8 +38,8 @@ Private messages are stored readable on the server, not end-to-end encrypted. Th
 ## Known limits
 
 - Scope is sections 1-3 of the brief (the text stopped mid-way through section 3). The feed's "Most discussed" and "Saved topics" views are assumptions.
-- No push or email notifications. Invites reach only already-registered users and appear on Explore Groups.
-- Group chat and private messages are text only.
+- Notifications are in-app only (direct messages, group chat activity, and comments); browser push and email delivery are not configured. Invites reach only already-registered users and appear on Explore Groups.
+- Group chat and private messages are text only. Direct messages are not end-to-end encrypted.
 - Lists show the newest 50-100 items; there is no pagination yet.
 - Deleting a group or topic leaves its uploaded files in Storage.
 - The export omits private messages and file contents.
