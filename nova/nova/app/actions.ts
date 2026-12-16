@@ -7,7 +7,17 @@ import { session } from '@/lib/supabase';
 const s = (f: FormData, k: string) => String(f.get(k) ?? '').trim();
 const on = (f: FormData, k: string) => f.get(k) === 'on';
 /** datetime-local has no zone; the UI labels these fields as IST. */
-const ist = (v: string) => (v ? new Date(`${v}:00+05:30`).toISOString() : null);
+const ist = (v: string) => {
+  if (!v) return null;
+  const date = new Date(`${v}:00+05:30`);
+  return Number.isNaN(date.getTime()) ? null : date.toISOString();
+};
+const validPrivacy = (v: string) => ['public', 'private', 'invite'].includes(v);
+const required = (f: FormData, key: string, label: string, max: number) => {
+  const value = s(f, key);
+  if (!value || value.length > max) back(f, `${label} is required (maximum ${max} characters)`);
+  return value;
+};
 
 function back(f: FormData, error?: string): never {
   let to = s(f, 'back');
@@ -32,11 +42,18 @@ export async function act(f: FormData) {
       break;
 
     // Groups
-    case 'createGroup':
-      check(f, await db.from('groups').insert({
-        name: s(f, 'name'), description: s(f, 'description'), category: s(f, 'category') || 'General', privacy: s(f, 'privacy'),
-      }));
+    case 'createGroup': {
+      if (!me.is_owner) back(f, 'Only the NOVA Super Admin can create groups');
+      const name = required(f, 'name', 'Group name', 80);
+      const description = s(f, 'description');
+      const category = s(f, 'category') || 'General';
+      const privacy = s(f, 'privacy') || 'public';
+      if (description.length > 500) back(f, 'Description must be 500 characters or fewer');
+      if (category.length > 60) back(f, 'Category must be 60 characters or fewer');
+      if (!validPrivacy(privacy)) back(f, 'Choose a valid group privacy setting');
+      check(f, await db.from('groups').insert({ name, description, category, privacy }));
       break;
+    }
     case 'editGroup':
       check(f, await db.from('groups').update({
         name: s(f, 'name'), description: s(f, 'description'), rules: s(f, 'rules'), category: s(f, 'category'),
@@ -47,6 +64,8 @@ export async function act(f: FormData) {
     case 'logo': {
       const file = f.get('file') as File;
       if (!file?.size) back(f, 'Choose an image');
+      if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type)) back(f, 'Upload a PNG, JPEG or WebP image');
+      if (file.size > 1024 * 1024) back(f, 'Group images must be 1 MB or smaller');
       const path = `${group}/${crypto.randomUUID()}`;
       check(f, await db.storage.from('logos').upload(path, file, { contentType: file.type }));
       const url = db.storage.from('logos').getPublicUrl(path).data.publicUrl;
@@ -67,12 +86,22 @@ export async function act(f: FormData) {
     case 'demote': check(f, await db.rpc('set_group_admin', { g: group, u: id, make: false })); break;
 
     // Topics and thoughts
-    case 'createTopic':
+    case 'createTopic': {
+      const title = required(f, 'title', 'Topic title', 200);
+      const description = s(f, 'description');
+      const guidelines = s(f, 'guidelines');
+      if (description.length > 2000 || guidelines.length > 3000) back(f, 'Topic description or guidelines are too long');
+      const publishAt = ist(s(f, 'publish_at'));
+      const deadline = ist(s(f, 'deadline'));
+      if (s(f, 'publish_at') && !publishAt) back(f, 'Invalid publish date');
+      if (s(f, 'deadline') && !deadline) back(f, 'Invalid deadline');
+      if (publishAt && deadline && deadline <= publishAt) back(f, 'Deadline must be after the publish date');
       check(f, await db.from('topics').insert({
-        group_id: group, title: s(f, 'title'), description: s(f, 'description'), guidelines: s(f, 'guidelines'),
-        publish_at: ist(s(f, 'publish_at')) ?? new Date().toISOString(), deadline: ist(s(f, 'deadline')),
+        group_id: group, title, description, guidelines,
+        publish_at: publishAt ?? new Date().toISOString(), deadline,
       }));
       break;
+    }
     case 'deleteTopic':
       check(f, await db.from('topics').delete().eq('id', id).select(), true);
       break;
