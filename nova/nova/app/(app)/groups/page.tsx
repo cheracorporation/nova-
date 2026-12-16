@@ -60,7 +60,7 @@ export default async function Groups({ searchParams }: { searchParams: Promise<P
               <span className="group-category">{g.category || 'COMMUNITY'}</span>
               <h3><Link href={`/groups/${g.id}`}>{g.name}</Link></h3>
               <p>{g.description || 'A place to exchange ideas and connect with the community.'}</p>
-              {memberCounts.get(g.id) != null && <div className="group-discovery-stats">{memberCounts.get(g.id)} active members</div>}
+              {memberCounts.get(g.id) != null && <div className="group-discovery-stats">{String(memberCounts.get(g.id))} active members</div>}
               <div className="group-card-footer">
                 {status.get(g.id) === 'active' ? <span className="member-state">✓ Member</span>
                   : status.get(g.id) === 'pending' ? <span className="member-state pending-state">◷ Request pending</span>
