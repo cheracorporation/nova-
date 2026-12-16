@@ -98,6 +98,12 @@ select t.check_('group admin cannot see DM reports', (select count(*) = 0 from r
 set test.uid = '00000000-0000-0000-0000-000000000001';
 select t.check_('owner sees the reported message only', (select snapshot = 'private words' from reports));
 
+-- A comment by another member should notify the thought author, not the commenter.
+set test.uid = '00000000-0000-0000-0000-000000000002';
+insert into comments (thought_id, body) values ('30000000-0000-0000-0000-000000000001','A useful point.');
+set test.uid = '00000000-0000-0000-0000-000000000003';
+select t.check_('thought author receives comment notification', (select count(*) = 1 and bool_and(kind = 'comment') from notifications));
+
 -- suspension cuts access immediately
 select set_user_status('00000000-0000-0000-0000-000000000003','suspended');
 select t.denied('owner cannot be suspended', $$select set_user_status('00000000-0000-0000-0000-000000000001','banned')$$);
