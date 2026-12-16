@@ -129,8 +129,11 @@ export async function act(f: FormData) {
       break;
     }
     case 'pin': check(f, await db.rpc('pin_thought', { th: id, pin: s(f, 'value') === 'true' })); break;
-    case 'comment':
-      check(f, await db.from('comments').insert({ thought_id: id, parent_id: s(f, 'parent') || null, body: s(f, 'body') }));
+    case 'comment': {
+      const body = required(f, 'body', 'Comment', 4000);
+      check(f, await db.from('comments').insert({ thought_id: id, parent_id: s(f, 'parent') || null, body }));
+      break;
+    }
       break;
     case 'deleteComment':
       check(f, await db.from('comments').delete().eq('id', id).select(), true);
@@ -158,13 +161,26 @@ export async function act(f: FormData) {
     case 'deleteAnnouncement': check(f, await db.from('announcements').delete().eq('id', id).select(), true); break;
 
     // Messaging
-    case 'groupMessage': check(f, await db.from('group_messages').insert({ group_id: group, body: s(f, 'body') })); break;
+    case 'groupMessage': {
+      const body = required(f, 'body', 'Message', 4000);
+      check(f, await db.from('group_messages').insert({ group_id: group, body }));
+      break;
+    }
     case 'deleteGroupMessage': check(f, await db.from('group_messages').delete().eq('id', id).select(), true); break;
-    case 'directMessage': check(f, await db.from('direct_messages').insert({ recipient_id: id, body: s(f, 'body') })); break;
+    case 'directMessage': {
+      const body = required(f, 'body', 'Message', 4000);
+      check(f, await db.from('direct_messages').insert({ recipient_id: id, body }));
+      break;
+    }
     case 'deleteDirectMessage': check(f, await db.from('direct_messages').delete().eq('id', id).select(), true); break;
 
     // Moderation and platform
-    case 'report': check(f, await db.rpc('report_content', { k: s(f, 'kind'), target: id, why: s(f, 'reason') })); break;
+    case 'report': {
+      const reason = required(f, 'reason', 'Report reason', 500);
+      if (!['thought', 'comment', 'group_message', 'direct_message'].includes(s(f, 'kind'))) back(f, 'Invalid report type');
+      check(f, await db.rpc('report_content', { k: s(f, 'kind'), target: id, why: reason }));
+      break;
+    }
     case 'resolve': check(f, await db.rpc('resolve_report', { r: id, remove: s(f, 'value') === 'true' })); break;
     case 'status': check(f, await db.rpc('set_user_status', { u: id, s: s(f, 'status') })); break;
     case 'settings':
