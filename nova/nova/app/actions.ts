@@ -191,6 +191,14 @@ export async function act(f: FormData) {
       break;
     }
     case 'deleteDirectMessage': check(f, await db.from('direct_messages').delete().eq('id', id).select(), true); break;
+    case 'markNotification':
+      check(f, await db.from('notifications').update({ read_at: new Date().toISOString() })
+        .eq('id', id).eq('recipient_id', me.id).select(), true);
+      break;
+    case 'markAllNotifications':
+      check(f, await db.from('notifications').update({ read_at: new Date().toISOString() })
+        .eq('recipient_id', me.id).is('read_at', null).select());
+      break;
 
     // Moderation and platform
     case 'report': {
