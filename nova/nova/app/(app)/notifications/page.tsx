@@ -22,7 +22,6 @@ export default async function Notifications() {
 
   return (
     <>
-      <Live table="notifications" filter={`recipient_id=eq.${me.id}`} />
       <section className="notifications-hero">
         <div><p className="eyebrow">STAY IN THE LOOP</p><h1>Notifications<span>.</span></h1>
           <p className="muted">Replies, conversations and activity from your NOVA communities.</p></div>
