@@ -1,0 +1,37 @@
+name: NOVA CI
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "nova/nova/**"
+      - ".github/workflows/nova-ci.yml"
+  push:
+    branches: [main, nova-redesign]
+    paths:
+      - "nova/nova/**"
+      - ".github/workflows/nova-ci.yml"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: nova/nova
+    env:
+      NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ci-placeholder-key
+      SUPABASE_SECRET_KEY: ci-placeholder-secret
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: nova/nova/package-lock.json
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Build Next.js app
+        run: npm run build
