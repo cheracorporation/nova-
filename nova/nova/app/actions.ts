@@ -136,7 +136,6 @@ export async function act(f: FormData) {
       check(f, await db.from('thoughts').update({ body }).eq('id', id).select(), true);
       break;
     }
-      break;
     case 'deleteThought': {
       const { data: files } = await db.from('attachments').select('path').eq('thought_id', id);
       if (files?.length) await db.storage.from('attachments').remove(files.map((x: any) => x.path));
