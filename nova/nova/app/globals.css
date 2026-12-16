@@ -332,3 +332,31 @@ summary{cursor:pointer;color:#c6b2f1}
 .public-profile-bio{max-width:620px;color:#d0c5dd;font-size:.84rem;white-space:pre-wrap}
 .privacy-note{margin:0;color:#9f93b0;font-size:.68rem}
 @media(max-width:560px){.people-hero{padding:22px}.public-profile-hero{align-items:flex-start;flex-direction:column;padding:21px}.public-profile-avatar{width:72px;height:72px;flex-basis:72px}}
+
+
+/* Thought feed */
+.feed-page{display:grid;gap:20px}
+.feed-hero{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:28px 30px;border:1px solid var(--line);border-radius:22px;background:radial-gradient(ellipse at 82% 20%,rgba(167,139,250,.18),transparent 40%),linear-gradient(115deg,#211632,#151020)}
+.feed-hero h1{margin:0;font-size:clamp(2rem,4vw,2.8rem);line-height:1.1}
+.feed-hero h1 span{color:#c7a8ff}
+.feed-hero .muted{max-width:520px;font-size:.78rem}
+.feed-toolbar{display:flex;align-items:end;justify-content:space-between;gap:15px;flex-wrap:wrap}
+.feed-toolbar h2{margin:0;font-size:1.3rem}
+.feed-toolbar .muted{margin-top:4px;font-size:.72rem}
+.feed-tabs{display:flex;gap:5px;padding:4px;border:1px solid var(--line);border-radius:12px;background:#151020}
+.feed-tabs a{padding:7px 10px;border-radius:8px;color:#aa9dbb;font-size:.7rem}
+.feed-tabs a.active{background:#a78bfa;color:#1b1028;font-weight:800}
+.thought-feed{display:grid;gap:11px}
+.thought-card{padding:18px;border:1px solid var(--line);border-radius:16px;background:#151020}
+.thought-card-meta,.thought-card-footer{display:flex;align-items:center;gap:12px;flex-wrap:wrap;color:#a99db8;font-size:.67rem}
+.thought-card-meta span:first-child{color:#c7a8ff;font-weight:700}
+.thought-card h3{margin:10px 0 6px;font-size:1rem}
+.thought-card h3 a:hover{color:#c7a8ff}
+.thought-card>p{margin:0 0 15px;color:#d5cddd;font-size:.84rem;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere}
+.thought-card-footer{padding-top:12px;border-top:1px solid var(--line)}
+.thought-card-footer span:first-child{color:#ded5e9;font-weight:700}
+.thought-card-footer a{margin-left:auto;color:#c7a8ff}
+.feed-pagination{display:flex;align-items:center;justify-content:space-between;gap:12px;color:#a99db8;font-size:.7rem}
+.feed-pagination>div{display:flex;gap:14px}
+.feed-pagination a{color:#c8adff}
+@media(max-width:620px){.feed-hero{align-items:flex-start;flex-direction:column;padding:22px}.feed-toolbar{align-items:flex-start}.feed-tabs{max-width:100%;overflow:auto}.feed-pagination{align-items:flex-start;flex-direction:column}}
