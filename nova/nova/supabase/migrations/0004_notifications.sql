@@ -45,7 +45,7 @@ begin
   select name into sender_name from profiles where id = new.sender_id;
   insert into notifications(recipient_id, actor_id, kind, title, body, href)
   select m.user_id, new.sender_id, 'group_message',
-    coalesce(sender_name, 'A member') || ' posted in ' || coalesce(group_name, 'your group'),
+    left(coalesce(sender_name, 'A member') || ' posted in ' || coalesce(group_name, 'your group'), 120),
     left(new.body, 240), '/groups/' || new.group_id::text
   from memberships m
   where m.group_id = new.group_id and m.status = 'active' and m.user_id <> new.sender_id;
