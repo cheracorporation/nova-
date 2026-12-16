@@ -105,6 +105,7 @@ set test.uid = '00000000-0000-0000-0000-000000000003';
 select t.check_('thought author receives comment notification', (select count(*) = 1 and bool_and(kind = 'comment') from notifications));
 
 -- suspension cuts access immediately
+set test.uid = '00000000-0000-0000-0000-000000000001';
 select set_user_status('00000000-0000-0000-0000-000000000003','suspended');
 select t.denied('owner cannot be suspended', $$select set_user_status('00000000-0000-0000-0000-000000000001','banned')$$);
 select t.check_('audit log records actions', (select count(*) > 5 from audit_log));
