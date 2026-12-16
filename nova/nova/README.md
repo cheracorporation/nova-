@@ -22,7 +22,7 @@ Run `supabase/migrations/0003_assistant.sql`, create a free API key at aistudio.
 
 `DATABASE_URL=... npm run test:db` against an **empty, throwaway** Postgres 16 database. Never point it at your Supabase project.
 
-## Roles
+## Current product features\n\n- Community discovery with keyword search, category filters and member popularity sorting. Invite-only communities show an invitation-required state instead of a failed join action.\n- Member directory and public profiles. Public profiles show only groups and thoughts the signed-in viewer is permitted to see; private messages and private group activity are excluded.\n- Thought feed with Latest, Most discussed and Saved topics views, plus page navigation through the newest 100 matching thoughts.\n- Super Admin control room with platform statistics, community overview, report moderation, announcements, feature switches, searchable/status-filtered member management, pagination and audit trail.\n- In-app notifications for direct messages, group messages and comments, with unread counts and mark-as-read actions.\n\n## Roles
 
 | | Super Admin | Group Admin | Member |
 |---|---|---|---|
@@ -40,7 +40,7 @@ Private messages are stored readable on the server, not end-to-end encrypted. Th
 - Scope is sections 1-3 of the brief (the text stopped mid-way through section 3). The feed's "Most discussed" and "Saved topics" views are assumptions.
 - Notifications are in-app only (direct messages, group chat activity, and comments); browser push and email delivery are not configured. Invites reach only already-registered users and appear on Explore Groups.
 - Group chat and private messages are text only. Direct messages are not end-to-end encrypted.
-- Lists show the newest 50-100 items; there is no pagination yet.
+- The feed paginates through its newest 100 matching thoughts; the admin member directory paginates through matching accounts. Other group, topic, message and audit lists remain capped and do not yet have full pagination.
 - Deleting a group or topic leaves its uploaded files in Storage.
 - The export omits private messages and file contents.
 - Suspended users lose database access at once, but a chat tab already open may need a reload to reflect it.
